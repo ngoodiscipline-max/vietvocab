@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>越南语背单词</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- 导航栏 -->
+  <nav class="nav">
+    <ul class="nav-list">
+      <li class="nav-item active" data-page="learn">背单词</li>
+      <li class="nav-item" data-page="notebook">生词本</li>
+      <li class="nav-item" data-page="stats">统计</li>
+      <li class="nav-item" data-page="settings">设置</li>
+    </ul>
+  </nav>
+
+  <!-- 学习页面 -->
+  <div id="learnPage" class="page active">
+    <!-- 复习提醒 -->
+    <div id="reminder" class="reminder-card hidden">
+      <h3>📝 生词本提醒</h3>
+      <p>你有 <span id="reviewCount" class="num">0</span> 个单词需要复习</p>
+      <button id="startReviewBtn" class="start-btn">开始复习</button>
+    </div>
+
+    <!-- 每日目标进度 -->
+    <div id="dailyProgress" class="daily-progress">
+      <div class="progress-info">
+        <span>今日进度：新词 <span id="newWordsProgress">0/10</span></span>
+        <span>复习 <span id="reviewProgress">0/20</span></span>
+      </div>
+      <div class="progress-bar-small">
+        <div id="dailyProgressFill" class="progress-fill-small"></div>
+      </div>
+    </div>
+
+    <!-- 词源标签和中文源字 -->
+    <div id="originArea" class="origin-area">
+      <span id="originTag" class="origin-tag"></span>
+      <span id="chineseChar" class="chinese-char"></span>
+    </div>
+
+    <!-- 词源解释 -->
+    <div id="etymologyArea" class="etymology-area hidden">
+      <p id="etymologyText" class="etymology-text"></p>
+    </div>
+
+    <!-- 单词卡片 -->
+    <div class="card-container">
+      <div id="vocabCard" class="card">
+        <div class="card-front">
+          <div id="vocabVi" class="vocab-vi">loading...</div>
+          <button id="soundBtn" class="sound-btn">
+            🔊 发音
+          </button>
+          <span class="tap-hint">点击卡片查看释义</span>
+        </div>
+        <div class="card-back">
+          <div id="vocabZh" class="vocab-zh"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 例句区域（初始只显示越南语） -->
+    <div id="exampleArea" class="example-area hidden">
+      <div class="example-content">
+        <p id="exampleVi" class="example-vi"></p>
+        <p id="exampleZh" class="example-zh">点击认识/不认识后显示释义</p>
+      </div>
+      <button id="exampleSoundBtn" class="sound-btn small">🔊 例句发音</button>
+    </div>
+
+    <!-- 操作按钮 -->
+    <div class="actions" id="actionButtons">
+      <button id="dontKnowBtn" class="action-btn dont-know">
+        ✕ 不认识
+      </button>
+      <button id="knowBtn" class="action-btn know">
+        ✓ 认识
+      </button>
+    </div>
+
+    <!-- 下一个按钮（初始隐藏） -->
+    <button id="nextBtn" class="next-btn hidden">下一个 →</button>
+
+    <!-- 反馈动画覆盖层 -->
+    <div id="feedbackOverlay" class="feedback-overlay hidden"></div>
+  </div>
+
+  <!-- 生词本页面 -->
+  <div id="notebookPage" class="page">
+    <h2 class="page-title">📚 生词本</h2>
+    <div class="notebook-stats">
+      <span>共 <span id="notebookTotal">0</span> 个生词</span>
+    </div>
+    <div id="notebookList" class="word-list">
+      <!-- 动态生成 -->
+    </div>
+  </div>
+
+  <!-- 单词详情模态框 -->
+  <div id="wordDetailModal" class="modal hidden">
+    <div class="modal-content">
+      <button id="closeModalBtn" class="modal-close">&times;</button>
+      <div id="modalOriginTag" class="origin-tag"></div>
+      <div id="modalChineseChar" class="chinese-char" style="display:none;"></div>
+      <div id="modalEtymology" class="modal-etymology"></div>
+      <div class="modal-card">
+        <div class="modal-card-front">
+          <div id="modalVi" class="modal-vocab-vi"></div>
+          <button id="modalSoundBtn" class="sound-btn">🔊 发音</button>
+        </div>
+        <div class="modal-card-back">
+          <div id="modalZh" class="modal-vocab-zh"></div>
+        </div>
+      </div>
+      <div id="modalExample" class="modal-example"></div>
+      <button id="modalNextFromDetail" class="next-btn">继续学习 →</button>
+    </div>
+  </div>
+
+  <!-- 统计页面 -->
+  <div id="statsPage" class="page">
+    <h2 class="page-title">📊 学习统计</h2>
+    <div class="stats-container">
+      <div class="stat-card">
+        <div id="todayCount" class="stat-value">0</div>
+        <div class="stat-label">今日学习</div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-card">
+          <div id="totalLearned" class="stat-value">0</div>
+          <div class="stat-label">已掌握</div>
+        </div>
+        <div class="stat-card">
+          <div id="notebookCount" class="stat-value">0</div>
+          <div class="stat-label">生词本</div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">总体进度</div>
+        <div class="progress-bar">
+          <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+        </div>
+        <div class="stat-label">
+          <span id="learnedRatio">0</span> / <span id="totalWords">0</span> 单词
+        </div>
+      </div>
+
+      <!-- 今日学习的单词 -->
+      <div class="stat-card">
+        <div class="stat-label">今日学习详情</div>
+        <div id="todayWordsList" class="today-words-list">
+          <!-- 动态生成 -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 设置页面 -->
+  <div id="settingsPage" class="page">
+    <h2 class="page-title">⚙️ 学习设置</h2>
+
+    <div class="settings-section">
+      <h3>📚 词库来源</h3>
+      <div class="settings-card">
+        <p>本应用词库基于以下资料整理：</p>
+        <ul class="source-list">
+          <li>越南汉喃研究院 (Vietnam Institute of Han-Nom)</li>
+          <li>维基百科越南语词源学资料</li>
+          <li>《越南语词源词典》</li>
+          <li>《汉越词根研究》</li>
+        </ul>
+        <p class="source-note">所有词源分析仅供参考学习使用。</p>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <h3>📅 每日目标</h3>
+      <div class="settings-card">
+        <div class="setting-item">
+          <label>每日新单词</label>
+          <div class="setting-control">
+            <button class="setting-btn minus" data-target="dailyNewWords">−</button>
+            <span id="dailyNewWordsValue" class="setting-value">10</span>
+            <button class="setting-btn plus" data-target="dailyNewWords">+</button>
+          </div>
+        </div>
+        <div class="setting-item">
+          <label>每日复习单词</label>
+          <div class="setting-control">
+            <button class="setting-btn minus" data-target="dailyReviewWords">−</button>
+            <span id="dailyReviewWordsValue" class="setting-value">20</span>
+            <button class="setting-btn plus" data-target="dailyReviewWords">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <h3>🔊 音效设置</h3>
+      <div class="settings-card">
+        <div class="setting-item">
+          <label>按钮音效</label>
+          <label class="switch">
+            <input type="checkbox" id="soundToggle" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="setting-item">
+          <label>振动反馈</label>
+          <label class="switch">
+            <input type="checkbox" id="vibrationToggle" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <h3>🧠 复习算法说明</h3>
+      <div class="settings-card">
+        <p>本应用采用<strong>改良版艾宾浩斯遗忘曲线</strong>算法：</p>
+        <ul class="algo-list">
+          <li>📌 新单词：当日学习后，1天后首次复习</li>
+          <li>📈 答对：复习间隔 ×2（1→2→4→8→16→30天）</li>
+          <li>📉 答错：复习间隔重置为1天</li>
+          <li>⏰ 每日优先复习到期单词，再学习新单词</li>
+        </ul>
+      </div>
+    </div>
+
+    <button id="resetProgressBtn" class="reset-btn">🔄 重置学习进度</button>
+  </div>
+
+  <script src="vocab.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
