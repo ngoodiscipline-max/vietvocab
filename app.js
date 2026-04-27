@@ -11,7 +11,7 @@ let state = {
   todayWords: [],
   todayCount: 0,
   lastStudyDate: null,
-  dailyNewWords: 10,
+  dailyNewWords: 999,  // 无上限
   dailyReviewWords: 20,
   settings: {
     soundEnabled: true,
@@ -54,11 +54,20 @@ function initAudio() {
   }, { once: true });
 }
 
+// 确保音频上下文可用
+function ensureAudioContext() {
+  if (audioContext && audioContext.state === 'suspended') {
+    audioContext.resume();
+  }
+}
+
 // 播放音效
 function playSound(type) {
   if (!state.settings.soundEnabled || !audioContext) return;
 
   try {
+    ensureAudioContext();
+
     const oscillator = audioContext.createOscillator();
     const gainNode = audioContext.createGain();
 
@@ -204,27 +213,25 @@ function getNextWord() {
   const todayNewCount = state.todayWords.filter(w => w.isNew).length;
   const todayReviewCount = state.todayWords.filter(w => !w.isNew).length;
 
-  // 优先复习到期的单词（如果有未完成的复习任务）
-  if (reviewWords.length > 0 && todayReviewCount < state.dailyReviewWords) {
+  // 复习到期单词（优先但不过度）
+  if (reviewWords.length > 0 && todayReviewCount < state.dailyReviewWords * 3) {
     const vi = reviewWords[Math.floor(Math.random() * reviewWords.length)];
     return state.words.find(w => w.vi === vi);
   }
 
-  // 然后学习新单词（如果还没达到每日目标）
-  if (todayNewCount < state.dailyNewWords) {
-    const availableWords = state.words.filter(w =>
-      !state.learnedWords.has(w.vi) &&
-      !state.notebook.has(w.vi) &&
-      !state.todayWords.some(tw => tw.vi === w.vi)
-    );
+  // 学习新单词（无上限）
+  const availableWords = state.words.filter(w =>
+    !state.learnedWords.has(w.vi) &&
+    !state.notebook.has(w.vi) &&
+    !state.todayWords.some(tw => tw.vi === w.vi)
+  );
 
-    if (availableWords.length > 0) {
-      const index = Math.floor(Math.random() * availableWords.length);
-      return availableWords[index];
-    }
+  if (availableWords.length > 0) {
+    const index = Math.floor(Math.random() * availableWords.length);
+    return availableWords[index];
   }
 
-  // 如果所有目标都完成了，检查是否还有需要复习的
+  // 如果没有新单词了，继续复习
   if (reviewWords.length > 0) {
     const vi = reviewWords[Math.floor(Math.random() * reviewWords.length)];
     return state.words.find(w => w.vi === vi);
@@ -238,14 +245,11 @@ function updateDailyProgress() {
   const newCount = state.todayWords.filter(w => w.isNew).length;
   const reviewCount = state.todayWords.filter(w => !w.isNew).length;
 
-  document.getElementById('newWordsProgress').textContent = `${newCount}/${state.dailyNewWords}`;
+  document.getElementById('newWordsProgress').textContent = newCount;
   document.getElementById('reviewProgress').textContent = `${reviewCount}/${state.dailyReviewWords}`;
 
-  const total = state.dailyNewWords + state.dailyReviewWords;
-  const done = Math.min(newCount, state.dailyNewWords) + Math.min(reviewCount, state.dailyReviewWords);
-  const progress = total > 0 ? (done / total) * 100 : 0;
-
-  document.getElementById('dailyProgressFill').style.width = progress + '%';
+  const reviewProgress = Math.min(reviewCount / state.dailyReviewWords, 1);
+  document.getElementById('dailyProgressFill').style.width = (reviewProgress * 100) + '%';
 }
 
 // 显示每日复习提醒
@@ -368,8 +372,18 @@ function bindEvents() {
     }
   });
 
+  // 刷新应用按钮
+  document.getElementById('refreshBtn').addEventListener('click', () => {
+    location.reload();
+  });
+
+  // 导航栏刷新按钮
+  document.getElementById('navRefreshBtn').addEventListener('click', () => {
+    location.reload();
+  });
+
   // 加载设置值
-  document.getElementById('dailyNewWordsValue').textContent = state.dailyNewWords;
+  document.getElementById('dailyNewWordsValue').textContent = '无上限';
   document.getElementById('dailyReviewWordsValue').textContent = state.dailyReviewWords;
   document.getElementById('soundToggle').checked = state.settings.soundEnabled;
   document.getElementById('vibrationToggle').checked = state.settings.vibrationEnabled;
@@ -443,7 +457,22 @@ function updateLearnPage() {
     const exampleArea = document.getElementById('exampleArea');
     if (word.example) {
       exampleArea.classList.remove('hidden');
-      document.getElementById('exampleVi').textContent = word.example;
+      // 将例句中的每个单词设置为可点击
+      const exampleVi = document.getElementById('exampleVi');
+      const words = word.example.split(/\s+/);
+      exampleVi.innerHTML = words.map(w => `<span class="clickable-word" data-word="${w}">${w}</span>`).join(' ');
+      // 绑定点击事件
+      exampleVi.querySelectorAll('.clickable-word').forEach(span => {
+        span.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const wordText = span.dataset.word;
+          const targetWord = state.words.find(w => w.vi === wordText);
+          if (targetWord) {
+            state.currentWord = targetWord;
+            showWordDetail(targetWord.vi);
+          }
+        });
+      });
     } else {
       exampleArea.classList.add('hidden');
     }

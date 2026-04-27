@@ -15,6 +15,7 @@
       <li class="nav-item" data-page="notebook">生词本</li>
       <li class="nav-item" data-page="stats">统计</li>
       <li class="nav-item" data-page="settings">设置</li>
+      <li class="nav-item" id="navRefreshBtn" title="刷新应用">🔄</li>
     </ul>
   </nav>
 
@@ -30,7 +31,7 @@
     <!-- 每日目标进度 -->
     <div id="dailyProgress" class="daily-progress">
       <div class="progress-info">
-        <span>今日进度：新词 <span id="newWordsProgress">0/10</span></span>
+        <span>今日进度：新词 <span id="newWordsProgress">0</span></span>
         <span>复习 <span id="reviewProgress">0/20</span></span>
       </div>
       <div class="progress-bar-small">
@@ -187,9 +188,7 @@
         <div class="setting-item">
           <label>每日新单词</label>
           <div class="setting-control">
-            <button class="setting-btn minus" data-target="dailyNewWords">−</button>
-            <span id="dailyNewWordsValue" class="setting-value">10</span>
-            <button class="setting-btn plus" data-target="dailyNewWords">+</button>
+            <span id="dailyNewWordsValue" class="setting-value unlimited">无上限</span>
           </div>
         </div>
         <div class="setting-item">
@@ -237,6 +236,8 @@
     </div>
 
     <button id="resetProgressBtn" class="reset-btn">🔄 重置学习进度</button>
+
+    <button id="refreshBtn" class="refresh-btn">🔄 刷新应用</button>
   </div>
 
   <script src="vocab.js"></script>

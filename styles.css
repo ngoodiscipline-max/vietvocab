@@ -781,6 +781,24 @@ body {
   text-align: center;
 }
 
+.setting-value.unlimited {
+  color: var(--primary-light);
+  font-size: 16px;
+}
+
+/* 例句中的可点击单词 */
+.clickable-word {
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 4px;
+  transition: background 0.2s;
+}
+
+.clickable-word:hover {
+  background: rgba(46, 125, 50, 0.15);
+  color: var(--primary);
+}
+
 /* Switch toggle */
 .switch {
   position: relative;
@@ -854,6 +872,24 @@ input:checked + .slider:before {
 
 .reset-btn:hover {
   background: var(--danger);
+  color: white;
+}
+
+.refresh-btn {
+  background: #fff;
+  color: var(--primary);
+  border: 2px solid var(--primary);
+  padding: 12px 32px;
+  border-radius: 25px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 12px;
+  transition: all 0.2s ease;
+}
+
+.refresh-btn:hover {
+  background: var(--primary);
   color: white;
 }
 
