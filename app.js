@@ -210,11 +210,10 @@ function getWordsForReview() {
 // 获取下一个要学习的单词
 function getNextWord() {
   const reviewWords = getWordsForReview();
-  const todayNewCount = state.todayWords.filter(w => w.isNew).length;
   const todayReviewCount = state.todayWords.filter(w => !w.isNew).length;
 
-  // 复习到期单词（优先但不过度）
-  if (reviewWords.length > 0 && todayReviewCount < state.dailyReviewWords * 3) {
+  // 复习到期单词（严格按额度）
+  if (reviewWords.length > 0 && todayReviewCount < state.dailyReviewWords) {
     const vi = reviewWords[Math.floor(Math.random() * reviewWords.length)];
     return state.words.find(w => w.vi === vi);
   }
@@ -231,12 +230,7 @@ function getNextWord() {
     return availableWords[index];
   }
 
-  // 如果没有新单词了，继续复习
-  if (reviewWords.length > 0) {
-    const vi = reviewWords[Math.floor(Math.random() * reviewWords.length)];
-    return state.words.find(w => w.vi === vi);
-  }
-
+  // 今日任务完成，不再返回单词
   return null;
 }
 
