@@ -464,6 +464,8 @@ function updateLearnPage() {
           if (targetWord) {
             state.currentWord = targetWord;
             showWordDetail(targetWord.vi);
+          } else {
+            lookupOnlineWord(wordText);
           }
         });
       });
@@ -649,7 +651,10 @@ function removeFromNotebook(vi, e) {
 // 显示单词详情
 function showWordDetail(vi) {
   const word = state.words.find(w => w.vi === vi);
-  if (!word) return;
+  if (!word) {
+    lookupOnlineWord(vi);
+    return;
+  }
 
   // 填充模态框内容
   document.getElementById('modalOriginTag').textContent = word.originLabel || (word.origin === '汉越词' ? '📖 汉越词' : '🌿 固有词');
@@ -687,6 +692,40 @@ function showWordDetail(vi) {
 
   // 保存当前查看的单词
   state.currentWord = word;
+}
+
+// 在线查询单词
+function lookupOnlineWord(wordText) {
+  // 显示加载状态
+  document.getElementById('modalOriginTag').textContent = '🔍 正在查询...';
+  document.getElementById('modalOriginTag').className = 'origin-tag';
+  document.getElementById('modalChineseChar').style.display = 'none';
+  document.getElementById('modalEtymology').style.display = 'none';
+  document.getElementById('modalVi').textContent = wordText;
+  document.getElementById('modalZh').textContent = '加载中...';
+  document.getElementById('modalExample').style.display = 'none';
+  document.getElementById('wordDetailModal').classList.remove('hidden');
+
+  // 使用 Google Translate API 查询
+  const encodedWord = encodeURIComponent(wordText);
+  const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=vi&tl=zh&dt=t&q=${encodedWord}`;
+
+  fetch(url)
+    .then(response => response.json())
+    .then(data => {
+      const translation = data[0]?.[0]?.[0] || '未找到释义';
+      document.getElementById('modalZh').textContent = translation;
+      document.getElementById('modalOriginTag').textContent = '☁️ 在线查询';
+      document.getElementById('modalEtymology').textContent = '来源：Google 翻译';
+      document.getElementById('modalEtymology').style.display = 'block';
+    })
+    .catch(error => {
+      console.error('Lookup failed:', error);
+      document.getElementById('modalZh').textContent = '查询失败';
+      document.getElementById('modalOriginTag').textContent = '❌ 查询失败';
+      document.getElementById('modalEtymology').textContent = '请检查网络连接，或访问 Google 翻译: https://translate.google.com/?sl=vi&tl=zh&text=' + encodedWord;
+      document.getElementById('modalEtymology').style.display = 'block';
+    });
 }
 
 // 关闭模态框
