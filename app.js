@@ -459,7 +459,7 @@ function updateLearnPage() {
       exampleVi.querySelectorAll('.clickable-word').forEach(span => {
         span.addEventListener('click', (e) => {
           e.stopPropagation();
-          const wordText = span.dataset.word;
+          const wordText = span.dataset.word.toLowerCase();
           const targetWord = state.words.find(w => w.vi === wordText);
           if (targetWord) {
             state.currentWord = targetWord;
